@@ -392,7 +392,7 @@ An example conflict response is: `{"error": "This appointment time is no longer 
 
 ## Security, privacy and AI assistance
 
-The team designed OfficeQue and selected the requirements. Generative AI tools (ChatGPT and Claude) assisted with code, tests, refactoring and documentation. The original project was reviewed and tested by the team; the public snapshot was tested separately from a fresh GitHub clone as reported in the testing section.
+The team designed OfficeQue and selected the requirements. Generative AI tools (ChatGPT and Claude) assisted with verifying , checking and documentation. The original project was generated reviewed and tested by the team; the public snapshot was tested separately from a fresh GitHub clone as reported in the testing section.
 Public-copy faculty and student identities, contact addresses, rooms and schedules are illustrative demo data. They do not imply active faculty participation or university endorsement. Test addresses use university-shaped domains only to exercise validation; never send mail to them. The contact link uses a non-deliverable example address; configure a verified sender for OTP and a support contact for your own deployment. Original reports, raw logs and screenshots are intentionally omitted from this public copy.
 
 **Security and publication:** Keep runtime credentials in environment variables or a private secret store. Do not commit local databases, tokens, real account information or private test evidence. This repository contains the team’s academic work; publication does not grant rights to third-party assets. See [public release notes](PUBLIC_RELEASE_NOTES.md) for the scope of the sanitization.
