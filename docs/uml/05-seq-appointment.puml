@@ -1,0 +1,41 @@
+@startuml
+!include _style.iuml
+skinparam maxMessageSize 105
+hide footbox
+skinparam ParticipantPadding 4
+skinparam BoxPadding 4
+title Sequence: request and approve an appointment
+autonumber
+actor Student
+participant "React SPA" as UI
+participant "Directory\nService" as D
+participant "Appointment\nController" as C
+participant "Appointment\nService" as S
+participant "Policies" as P
+participant "Appointment\nRepository" as R
+participant "Notification\nService" as N
+actor Faculty
+Student -> UI : choose professor and date
+UI -> D : GET /api/faculty/{id}/slots?date&minutes
+D -> R : bookings that hold a slot (PENDING, CONFIRMED)
+D --> UI : slots (taken / past marked unavailable)
+Student -> UI : pick free slot, topic, Request
+UI -> C : POST /api/appointments
+C -> S : request(...)
+S -> P : validate future, end > start, <= 60 min
+S -> R : held bookings
+S -> P : overlaps(requested, existing)?  (half-open)
+alt conflict
+  S --> C : BusinessConflictException
+  C --> UI : 409 "This appointment time is no longer available..."
+else free
+  S -> R : save(Appointment PENDING)
+  S -> N : notify(faculty, "New appointment request")
+  C --> UI : 201 PENDING
+  Faculty -> C : PATCH /api/appointments/{id}/status {CONFIRMED, note}
+  C -> S : changeStatus(CONFIRMED)
+  S -> P : transition PENDING→CONFIRMED
+  S -> N : notify(student, "Appointment confirmed")
+  C --> Faculty : 200 CONFIRMED
+end
+@enduml

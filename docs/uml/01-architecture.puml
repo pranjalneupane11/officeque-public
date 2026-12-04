@@ -1,0 +1,31 @@
+@startuml
+!include _style.iuml
+title OfficeQue final architecture (three-tier, layered)
+actor Student
+actor Faculty
+actor Administrator
+rectangle "Presentation tier — browser" as P {
+  component "React 19 + TypeScript SPA\n(Vite build served by Spring Boot)\nLogin · Directory · Queue · Appointments\nAnnouncements · Messages · Resources\nOffice hours · History · Admin · Help" as SPA
+}
+rectangle "Application tier — Spring Boot 3.5 (Java 21)" as A {
+  component "Spring Security\nsession login (BCrypt), CSRF,\nrole rules, lockout, optional\nYSU Entra ID (OIDC)" as SEC
+  component "REST controllers\n/api/auth /faculty /queue\n/appointments /announcements\n/messages /files /admin ..." as CTRL
+  component "Services\nAccount · Directory · Queue\nAppointment · Announcement\nMessaging · FileStorage\nNotification · History" as SVC
+  component "Pure policies\nQueueTransition · QueuePosition\nAppointmentTime · Conflict\nTransition · SlotGenerator\nYsuEmail · Password · FileType\nLoginAttemptTracker" as POL
+  component "Spring Data JPA\nrepositories (11)" as REPO
+}
+rectangle "Data tier" as D {
+  database "H2 file DB (local)\nPostgreSQL (profile)" as DB
+  folder "Upload storage\n(./data/uploads)" as FS
+}
+Student -down-> SPA
+Faculty -down-> SPA
+Administrator -down-> SPA
+SPA -down-> SEC : HTTPS JSON / multipart\nsession cookie + X-XSRF-TOKEN
+SEC -right-> CTRL
+CTRL -right-> SVC
+SVC -right-> POL
+SVC -down-> REPO
+REPO -down-> DB : JPA / SQL
+SVC -down-> FS : file bytes
+@enduml

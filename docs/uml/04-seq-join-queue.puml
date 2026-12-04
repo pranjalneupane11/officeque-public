@@ -1,0 +1,43 @@
+@startuml
+!include _style.iuml
+skinparam maxMessageSize 105
+hide footbox
+skinparam ParticipantPadding 4
+skinparam BoxPadding 4
+title Sequence: student joins a live office-hour queue
+autonumber
+actor Student
+participant "React SPA" as UI
+participant "Spring\nSecurity" as SEC
+participant "Queue\nController" as C
+participant "Queue\nService" as S
+participant "Queue\nrepositories" as R
+participant "Position\nCalculator" as P
+participant "Notification\nService" as N
+Student -> UI : enter reason, click "Join queue"
+UI -> SEC : POST /api/queue {facultyId, reason}\n(session cookie + X-XSRF-TOKEN)
+SEC -> SEC : verify session, CSRF, role
+SEC -> C : authenticated request
+C -> S : join(studentId, facultyId, null, reason)
+S -> R : find open session
+alt queue closed
+  S --> C : BusinessConflictException
+  C --> UI : 409 "queue is not open right now"
+  UI --> Student : error toast + "book an appointment" hint
+else queue open
+  S -> R : active entry exists?
+  alt already waiting
+    S --> C : BusinessConflictException
+    C --> UI : 409 "Student already has an active queue entry"
+  else new entry
+    S -> R : save WAITING entry
+    S -> R : entries in session
+    S -> P : calculate(entries, visitMinutes)
+    P --> S : position, estimatedWait
+    S -> N : notify(faculty, "Student joined your queue")
+    S --> C : QueueReceipt
+    C --> UI : 201 {entryId, WAITING, position, wait}
+    UI --> Student : ticket "#2 · ~10 min" (polls every 5 s)
+  end
+end
+@enduml

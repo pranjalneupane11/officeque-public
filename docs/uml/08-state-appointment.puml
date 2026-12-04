@@ -1,0 +1,13 @@
+@startuml
+!include _style.iuml
+title State machine: Appointment (AppointmentTransitionPolicy)
+[*] --> PENDING : student requests\n[future, <= 60 min, no overlap]
+PENDING --> CONFIRMED : faculty confirms
+PENDING --> REJECTED : faculty declines
+PENDING --> CANCELLED : student or faculty cancels
+CONFIRMED --> CANCELLED : student or faculty cancels
+CONFIRMED --> COMPLETED : faculty marks completed\n/ save MeetingRecord
+REJECTED --> [*]
+CANCELLED --> [*]
+COMPLETED --> [*]
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+!include _style.iuml
+title State machine: QueueEntry (QueueTransitionPolicy)
+[*] --> WAITING : student joins\n[queue open, no active entry]
+WAITING --> IN_MEETING : faculty starts visit\n/ notify "It's your turn"
+WAITING --> ABSENT : faculty marks no show
+WAITING --> LEFT : student leaves\nor faculty closes queue
+IN_MEETING --> COMPLETED : faculty completes\n/ save MeetingRecord
+COMPLETED --> [*]
+ABSENT --> [*]
+LEFT --> [*]
+note right of WAITING : position is derived from\nWAITING entries; wait =\nahead × visitMinutes
+@enduml

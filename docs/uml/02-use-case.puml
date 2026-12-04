@@ -1,0 +1,54 @@
+@startuml
+!include _style.iuml
+title OfficeQue use cases (final release)
+left to right direction
+actor Student as S
+actor Faculty as F
+actor Administrator as A
+rectangle "OfficeQue" {
+  usecase "Sign in / sign out\n(YSU email)" as UC1
+  usecase "Register student account" as UC2
+  usecase "Search faculty directory" as UC3
+  usecase "View door sign, hours\nand availability" as UC4
+  usecase "Join / leave live queue\n(reason, position, wait)" as UC5
+  usecase "Request / cancel appointment\n(slot picker)" as UC6
+  usecase "Read announcements\nand notifications" as UC7
+  usecase "Message with file attachment" as UC8
+  usecase "Download course resources" as UC9
+  usecase "View visit history" as UC10
+  usecase "Open / close queue;\nstart, complete, no-show" as UC11
+  usecase "Confirm / decline / complete\nappointments" as UC12
+  usecase "Post, edit, delete\nannouncements (+ attachment)" as UC13
+  usecase "Publish and edit office hours;\nset availability" as UC14
+  usecase "Share course resources" as UC15
+  usecase "Manage accounts\n(create faculty, deactivate,\nreset password)" as UC16
+  usecase "Change password" as UC17
+  usecase "Ask help assistant" as UC18
+}
+S --> UC1
+S --> UC2
+S --> UC3
+S --> UC4
+S --> UC5
+S --> UC6
+S --> UC7
+S --> UC8
+S --> UC9
+S --> UC10
+S --> UC17
+S --> UC18
+UC1 <-- F
+UC8 <-- F
+UC10 <-- F
+UC11 <-- F
+UC12 <-- F
+UC13 <-- F
+UC14 <-- F
+UC15 <-- F
+UC17 <-- F
+UC1 <-- A
+UC16 <-- A
+UC5 ..> UC1 : <<include>>
+UC6 ..> UC1 : <<include>>
+UC8 ..> UC1 : <<include>>
+@enduml

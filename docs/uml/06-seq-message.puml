@@ -1,0 +1,37 @@
+@startuml
+!include _style.iuml
+skinparam maxMessageSize 105
+hide footbox
+skinparam ParticipantPadding 4
+skinparam BoxPadding 4
+title Sequence: student sends a message with a file attachment
+autonumber
+actor Student
+participant "React SPA" as UI
+participant "Message\nController" as C
+participant "Messaging\nService" as M
+participant "FileStorage\nService" as F
+participant "FileType\nPolicy" as T
+participant "Repositories" as R
+participant "Notification\nService" as N
+actor Faculty
+Student -> UI : type text, attach PDF, Send
+UI -> C : POST /api/messages (multipart: recipientId, content, file)
+C -> M : send(...)
+M -> M : peer check (student <-> faculty only)
+M -> F : store(file, CHAT)
+F -> T : validate size, type, signature
+alt invalid or disguised file
+  T --> C : IllegalArgumentException
+  C --> UI : 400 "The file contents do not match its .pdf extension"
+else valid
+  F -> R : save SharedFile(CHAT) + write bytes to disk
+  M -> R : save DirectMessage(attachmentId)
+  M -> N : notify(faculty, "New message from ...")
+  C --> UI : 201 MessageView
+  Faculty -> C : GET /api/messages/thread/{studentId}
+  C -> M : thread() marks incoming as read
+  Faculty -> UI : GET /api/files/{id}
+  note right : CHAT files: only sender and recipient\n(others get 403)
+end
+@enduml

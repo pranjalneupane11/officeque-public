@@ -1,0 +1,120 @@
+@startuml
+!include _style.iuml
+title OfficeQue domain model (JPA entities as implemented)
+hide empty methods
+enum Role {
+  STUDENT
+  FACULTY
+  ADMIN
+}
+enum Availability {
+  AVAILABLE
+  BUSY
+  AWAY
+}
+enum QueueStatus {
+  WAITING
+  IN_MEETING
+  COMPLETED
+  LEFT
+  ABSENT
+}
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+class UserAccount {
+  -id : Long
+  -email : String {unique}
+  -passwordHash : String {BCrypt hash}
+  -fullName : String
+  -role : Role
+  -active : boolean
+  -program : String
+  -facultyProfileId : Long
+  -lastLoginAt : Instant
+}
+class FacultyProfile {
+  -id : Long
+  -userId : Long
+  -name, title, department : String
+  -email, phone, office : String
+  -availability : Availability
+  -statusMessage : String
+  -officeHoursNote, courses : String
+  -visitMinutes : int
+}
+class OfficeHour {
+  -dayOfWeek : DayOfWeek
+  -startTime, endTime : LocalTime
+  -mode : HourMode
+  -location, note : String
+}
+class OfficeHourSession {
+  -active : boolean
+  -openedAt, closedAt : Instant
+  +close()
+}
+class QueueEntry {
+  -reason : String
+  -status : QueueStatus
+  -joinedAt, startedAt, endedAt : Instant
+  /position : int {derived}
+}
+class Appointment {
+  -startTime, endTime : LocalDateTime
+  -status : AppointmentStatus
+  -topic : String
+  -mode : HourMode
+  -facultyNote : String
+}
+class Announcement {
+  -title, body : String
+  -category : AnnouncementCategory
+  -priority : AnnouncementPriority
+  -course : String
+  -pinned : boolean
+  +update(...)
+}
+class DirectMessage {
+  -content : String
+  -sentAt, readAt : Instant
+  +markRead()
+}
+class SharedFile {
+  -scope : FileScope
+  -originalName, storedName : String
+  -contentType : String
+  -sizeBytes : long
+}
+class Notification {
+  -title, message, link : String
+  -read : boolean
+}
+class MeetingRecord {
+  -source : QUEUE | APPOINTMENT
+  -reason : String
+  -startedAt, endedAt : Instant
+}
+UserAccount "1" -- "0..1" FacultyProfile : has profile >
+FacultyProfile "1" -- "0..*" OfficeHour : publishes >
+FacultyProfile "1" -- "0..*" OfficeHourSession : opens >
+OfficeHourSession "1" -- "0..*" QueueEntry : contains >
+UserAccount "1" -- "0..*" QueueEntry : student joins >
+UserAccount "1" -- "0..*" Appointment : student books >
+FacultyProfile "1" -- "0..*" Appointment : receives >
+FacultyProfile "1" -- "0..*" Announcement : posts >
+Announcement "0..*" -- "0..1" SharedFile : attachment >
+UserAccount "1" -- "0..*" DirectMessage : sends / receives >
+DirectMessage "0..*" -- "0..1" SharedFile : attachment >
+UserAccount "1" -- "0..*" Notification : receives >
+QueueEntry "1" -- "0..1" MeetingRecord : produces >
+Appointment "1" -- "0..1" MeetingRecord : produces >
+UserAccount ..> Role
+FacultyProfile ..> Availability
+QueueEntry ..> QueueStatus
+Appointment ..> AppointmentStatus
+@enduml

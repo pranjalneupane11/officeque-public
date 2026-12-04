@@ -1,0 +1,14 @@
+{
+  "name": "officeque-system-tests",
+  "private": true,
+  "version": "2.0.0",
+  "description": "End-to-end system tests for OfficeQue (Playwright, real browser against the packaged Spring Boot app)",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "^24.19.4"
+  }
+}
