@@ -26,6 +26,7 @@ The project addresses common coordination problems: scattered office-hour inform
 
 - [System architecture](#system-architecture)
 - [Quick start for evaluation](#quick-start-for-evaluation)
+  - [Demo accounts for evaluation](#demo-accounts-for-evaluation)
 - [Deployment and evaluation](#deployment-and-evaluation)
 - [Installation and startup](#installation-and-startup)
 - [Account access and demonstration](#account-access-and-demonstration)
@@ -67,9 +68,25 @@ cd officeque-public\backend
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--spring.profiles.active=demo --server.address=127.0.0.1 --spring.datasource.url=jdbc:h2:mem:officeque_demo;DB_CLOSE_DELAY=-1 --spring.jpa.hibernate.ddl-auto=create-drop --OFFICEQUE_OTP_ENABLED=false"
 ```
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080/) and use the fictional accounts described in the [demo guide](docs/DEMO_GUIDE.md). Stop the server with Ctrl+C. The database is temporary and will be recreated on restart. On Linux/macOS, run `sh ./mvnw` in place of `.\mvnw.cmd`, keeping the same Maven arguments.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080/) and sign in using one of the fictional accounts below. Stop the server with Ctrl+C. The database is temporary and will be recreated on restart. On Linux/macOS, run `sh ./mvnw` in place of `.\mvnw.cmd`, keeping the same Maven arguments.
 
 > Demo mode is for local evaluation only. Never expose the seeded accounts to the public internet. Normal application startup defaults to production mode.
+
+### Demo accounts for evaluation
+
+These accounts are automatically seeded in the isolated local demo. Use them to evaluate all three roles without registering an account or configuring email verification.
+
+| Role | Username | Test-only password |
+|---|---|---|
+| Student | `oqdemo.student01@student.ysu.edu` | `OfficeQue2026` |
+| Faculty | `oqdemo.faculty01@ysu.edu` | `OfficeQue2026` |
+| Administrator | `oqdemo.admin@ysu.edu` | `OfficeQue2026` |
+| Additional student | `oqdemo.student02@student.ysu.edu` | `OfficeQue2026` |
+| Additional student | `oqdemo.student03@student.ysu.edu` | `OfficeQue2026` |
+
+For a queue or messaging demonstration, use a student and faculty account in separate browser profiles, or sign out between roles. See the [demo guide](docs/DEMO_GUIDE.md) for the full walkthrough.
+
+> **Local demo only:** These are deliberately public, fictional test credentials, not university or hosted production credentials. Do not use them on the live Render site, reuse the password in production, send email to these example accounts, or expose a demo instance to the internet. Dedicated hosted evaluation credentials, if needed, must be supplied privately by the team to authorized evaluators.
 
 ## Deployment and evaluation
 
@@ -184,7 +201,7 @@ OfficeQue supports three roles: **Student**, **Faculty**, and **Administrator**.
 - **Faculty:** Faculty accounts are provisioned by the administrator, who provides a temporary password. The **Request an Account** contact link appears only outside demo mode. It is intentionally hidden in isolated demo mode, where fictional faculty accounts are already seeded for evaluation. In this public source snapshot, the contact link uses a non-deliverable example address; a deployment maintainer must configure a valid support address before it can be used for real account requests. The link opens an email client rather than creating an account automatically.
 - **Administrator:** Manages accounts, activation, deactivation and administrator-assisted password resets.
 
-The local demo profile seeds demonstration accounts; its login page provides demo account shortcuts. Local demo accounts and passwords are not the same as hosted accounts. Use only the fictional local credentials listed in the demo guide.
+The local demo profile seeds demonstration accounts; its login page provides demo account shortcuts. Local demo accounts and passwords are not the same as hosted accounts. Use only the fictional local credentials listed in [Demo accounts for evaluation](#demo-accounts-for-evaluation).
 
 > Use OfficeQue credentials, not your actual YSU password. Never publish real account credentials. The local demo seeding configuration must not be enabled in a public-facing production deployment.
 
