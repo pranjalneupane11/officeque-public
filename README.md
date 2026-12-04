@@ -180,8 +180,8 @@ Follow the [quick start](#quick-start-for-evaluation) in a fresh terminal. It us
 
 OfficeQue supports three roles: **Student**, **Faculty**, and **Administrator**.
 
-- **Student:** Use an OfficeQue account to access the faculty directory, queues, appointments and messaging. Hosted student registration uses a university email address and email verification when enabled.
-- **Faculty:** Faculty accounts are created by the administrator, who receives a temporary password. The hosted sign-in page provides a **Request an Account** option for contacting the administrator.
+- **Student:** Use an OfficeQue account to access the faculty directory, queues, appointments and messaging. Self-registration is available in isolated demo mode or when email verification (OTP) is enabled in production. Hosted student registration uses a university email address.
+- **Faculty:** Faculty accounts are provisioned by the administrator, who provides a temporary password. The **Request an Account** contact link appears only outside demo mode. It is intentionally hidden in isolated demo mode, where fictional faculty accounts are already seeded for evaluation. In this public source snapshot, the contact link uses a non-deliverable example address; a deployment maintainer must configure a valid support address before it can be used for real account requests. The link opens an email client rather than creating an account automatically.
 - **Administrator:** Manages accounts, activation, deactivation and administrator-assisted password resets.
 
 The local demo profile seeds demonstration accounts; its login page provides demo account shortcuts. Local demo accounts and passwords are not the same as hosted accounts. Use only the fictional local credentials listed in the demo guide.
@@ -192,7 +192,7 @@ The local demo profile seeds demonstration accounts; its login page provides dem
 
 | Area | Students | Faculty | Admin |
 |---|---|---|---|
-| Sign-in | OfficeQue email/password, student registration, verification when enabled, sign out, change password, login attempt limits | OfficeQue account, request account, sign out, change password | OfficeQue account, sign out, change password |
+| Sign-in | OfficeQue email/password, student registration, verification when enabled, sign out, change password, login attempt limits | OfficeQue account, administrator-provisioned access, request-account contact link (non-demo only), sign out, change password | OfficeQue account, sign out, change password |
 | Directory | Search by name, room, course or email; filter by availability | — | — |
 | Door sign / profile | Room, hours (in person / virtual / by appointment), courses, live status, notices, files | Edit profile, courses, average visit length | — |
 | Live queue | Join with a reason, see position and wait, leave, “It's your turn” alert | Open/close queue, start, complete, no-show, availability + status message | — |
@@ -221,11 +221,12 @@ cd backend
 |---|---|---|
 | Maven backend suite | Original production release, December 3, 2026 | 86 passed; 0 failures, 0 errors, 0 skipped; build successful |
 | Playwright browser suite | Original final presentation | 8 passing scenarios |
-| Maven backend suite | Sanitized public release | Local run reported successful by the repository maintainer |
-| Gitleaks directory scan | Sanitized public release | No leaks reported by the maintainer |
-| Playwright browser suite | Sanitized public release | Eight scenarios included; latest passing count not yet confirmed |
+| Maven backend suite | Fresh clone of public `production` branch (`bc7885e`) | 86/86 passed; build successful (maintainer-reported) |
+| Playwright browser suite | Same fresh public checkout | 8/8 passed (maintainer-reported) |
+| Local startup and manual smoke test | Same fresh public checkout, isolated demo mode | Application started, authentication configuration verified, sign-in and functionality checked (maintainer-reported) |
+| Gitleaks directory scan | Sanitized source snapshot before publication | No leaks reported by the maintainer |
 
-The original project includes 38 unit tests and 48 component tests. Historical logs and screenshots remain in the private academic repository. Re-run the suites below in a fresh terminal with no production credentials or runtime overrides to obtain results for the current public checkout. The Gitleaks result is a point-in-time scan, not a guarantee that the repository has no security or privacy issues.
+The original project includes 38 unit tests and 48 component tests. The maintainer reported **94/94 passing automated tests (100% of the executed suite)** on December 3, 2026, after cloning the public repository, in addition to successful manual evaluation. This result does not imply complete test coverage or absence of defects. Historical logs and screenshots remain in the private academic repository; the fresh public checkout generates its own local reports. Re-run the suites below in a fresh terminal with no production credentials or runtime overrides to obtain results for the current public checkout. The Gitleaks result is a point-in-time scan, not a guarantee that the repository has no security or privacy issues.
 
 JUnit reports are generated in `backend/target/surefire-reports/`.
 
@@ -355,6 +356,7 @@ An example conflict response is: `{"error": "This appointment time is no longer 
 - General notifications are in-app only (no email or push); registration verification email is a separate feature.
 - Self-service forgotten-password recovery is not implemented; administrators can reset passwords.
 - Individual message deletion is not implemented; it is a possible future enhancement.
+- Account requests use an email contact link, not an automated approval workflow. The link is hidden in demo mode; the public snapshot requires a valid support email to be configured for real requests.
 - Concurrent bookings and queue joins are serialized with a database row lock per professor (tested with 8 simultaneous requests); a multi-server deployment should also add a PostgreSQL exclusion constraint.
 - Uploaded files are checked for type, size and file signature but are not virus-scanned.
 - YSU Microsoft 365 sign-in is implemented but not tested against the real YSU tenant.
@@ -373,7 +375,7 @@ An example conflict response is: `{"error": "This appointment time is no longer 
 
 ## Security, privacy and AI assistance
 
-The team designed OfficeQue and selected the requirements. Generative AI tools (ChatGPT and Claude) assisted with code, tests, refactoring and documentation. The original project was reviewed and tested by the team; the public snapshot is evaluated separately as described in the testing section.
+The team designed OfficeQue and selected the requirements. Generative AI tools (ChatGPT and Claude) assisted with code, tests, refactoring and documentation. The original project was reviewed and tested by the team; the public snapshot was tested separately from a fresh GitHub clone as reported in the testing section.
 Public-copy faculty and student identities, contact addresses, rooms and schedules are illustrative demo data. They do not imply active faculty participation or university endorsement. Test addresses use university-shaped domains only to exercise validation; never send mail to them. The contact link uses a non-deliverable example address; configure a verified sender for OTP and a support contact for your own deployment. Original reports, raw logs and screenshots are intentionally omitted from this public copy.
 
 **Security and publication:** Keep runtime credentials in environment variables or a private secret store. Do not commit local databases, tokens, real account information or private test evidence. This repository contains the team’s academic work; publication does not grant rights to third-party assets. See [public release notes](PUBLIC_RELEASE_NOTES.md) for the scope of the sanitization.
